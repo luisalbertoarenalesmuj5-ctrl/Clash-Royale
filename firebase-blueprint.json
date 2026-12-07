@@ -1,0 +1,203 @@
+{
+  "entities": {
+    "PlayerProfile": {
+      "title": "PlayerProfile",
+      "description": "Authenticated player progression, currency, deck, card levels, chests, and daily streak.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "displayName": { "type": "string", "description": "Player in-game nickname." },
+        "playerTag": { "type": "string", "description": "Unique short player tag." },
+        "trophies": { "type": "integer", "description": "Current ladder trophies." },
+        "bestTrophies": { "type": "integer", "description": "Highest trophies achieved." },
+        "gold": { "type": "integer", "description": "Gold currency balance." },
+        "gems": { "type": "integer", "description": "Gems currency balance." },
+        "xp": { "type": "integer", "description": "Player experience points." },
+        "kingLevel": { "type": "integer", "description": "King Tower level (1-16)." },
+        "wins": { "type": "integer", "description": "Total match wins." },
+        "losses": { "type": "integer", "description": "Total match losses." },
+        "threeCrownWins": { "type": "integer", "description": "Total three-crown victories." },
+        "clanId": { "type": "string", "description": "Joined clan document ID." },
+        "clanName": { "type": "string", "description": "Joined clan name." },
+        "deck": { "type": "array", "description": "Active 8-card battle deck IDs." },
+        "cardLevels": { "type": "object", "description": "Map of cardId to card level." },
+        "cardCounts": { "type": "object", "description": "Map of cardId to owned card copies." },
+        "chestSlots": { "type": "array", "description": "Up to 4 chest slots with unlock timestamps." },
+        "dailyStreak": { "type": "integer", "description": "Consecutive daily reward streak." },
+        "lastDailyClaimEpochMs": { "type": "integer", "description": "Epoch millis of last daily reward claim." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": [
+        "userId", "displayName", "playerTag", "trophies", "bestTrophies",
+        "gold", "gems", "xp", "kingLevel", "wins", "losses", "threeCrownWins",
+        "deck", "cardLevels", "cardCounts", "chestSlots", "dailyStreak",
+        "lastDailyClaimEpochMs", "createdAt", "updatedAt"
+      ]
+    },
+    "FriendEntry": {
+      "title": "FriendEntry",
+      "description": "Accepted friend entry stored under the owner's player document.",
+      "type": "object",
+      "properties": {
+        "friendUid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "playerTag": { "type": "string" },
+        "trophies": { "type": "integer" },
+        "clanName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["friendUid", "displayName", "playerTag", "trophies", "createdAt", "updatedAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Zero-PII public ranking profile for ladder and player search.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "playerTag": { "type": "string" },
+        "trophies": { "type": "integer" },
+        "kingLevel": { "type": "integer" },
+        "wins": { "type": "integer" },
+        "clanName": { "type": "string" },
+        "publicListing": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "playerTag", "trophies", "kingLevel", "wins", "publicListing", "createdAt", "updatedAt"]
+    },
+    "Clan": {
+      "title": "Clan",
+      "description": "Player clan with membership list and trophy stats.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "tag": { "type": "string" },
+        "description": { "type": "string" },
+        "badgeColor": { "type": "string" },
+        "leaderId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "memberCount": { "type": "integer" },
+        "totalTrophies": { "type": "integer" },
+        "minTrophies": { "type": "integer" },
+        "publicClan": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "tag", "description", "badgeColor", "leaderId", "memberUids", "memberCount", "totalTrophies", "minTrophies", "publicClan", "createdAt", "updatedAt"]
+    },
+    "ClanMessage": {
+      "title": "ClanMessage",
+      "description": "Real-time clan chat message or friendly battle invitation.",
+      "type": "object",
+      "properties": {
+        "clanId": { "type": "string" },
+        "senderUid": { "type": "string" },
+        "senderName": { "type": "string" },
+        "text": { "type": "string" },
+        "messageType": { "type": "string", "enum": ["chat", "friendly_invite", "system"] },
+        "matchId": { "type": "string" },
+        "publicClan": { "type": "boolean" },
+        "memberUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clanId", "senderUid", "senderName", "text", "messageType", "publicClan", "memberUids", "createdAt"]
+    },
+    "FriendRequest": {
+      "title": "FriendRequest",
+      "description": "Two-party friend request document.",
+      "type": "object",
+      "properties": {
+        "fromUid": { "type": "string" },
+        "fromName": { "type": "string" },
+        "fromTag": { "type": "string" },
+        "fromTrophies": { "type": "integer" },
+        "toUid": { "type": "string" },
+        "toName": { "type": "string" },
+        "participantUids": { "type": "array" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fromUid", "fromName", "fromTag", "fromTrophies", "toUid", "toName", "participantUids", "status", "createdAt", "updatedAt"]
+    },
+    "OnlineMatch": {
+      "title": "OnlineMatch",
+      "description": "Online 1v1 matchmaking and live battle room state.",
+      "type": "object",
+      "properties": {
+        "hostUid": { "type": "string" },
+        "hostName": { "type": "string" },
+        "hostTrophies": { "type": "integer" },
+        "hostKingLevel": { "type": "integer" },
+        "guestUid": { "type": "string" },
+        "guestName": { "type": "string" },
+        "guestTrophies": { "type": "integer" },
+        "guestKingLevel": { "type": "integer" },
+        "participantUids": { "type": "array" },
+        "matchType": { "type": "string", "enum": ["ranked", "friendly"] },
+        "targetFriendUid": { "type": "string" },
+        "arenaIndex": { "type": "integer" },
+        "status": { "type": "string", "enum": ["waiting", "active", "finished"] },
+        "hostCrowns": { "type": "integer" },
+        "guestCrowns": { "type": "integer" },
+        "winnerUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["hostUid", "hostName", "hostTrophies", "hostKingLevel", "participantUids", "matchType", "arenaIndex", "status", "hostCrowns", "guestCrowns", "createdAt", "updatedAt"]
+    },
+    "MatchCardPlay": {
+      "title": "MatchCardPlay",
+      "description": "Real-time card deployment event in an online 1v1 match.",
+      "type": "object",
+      "properties": {
+        "matchId": { "type": "string" },
+        "playerUid": { "type": "string" },
+        "cardId": { "type": "string" },
+        "cardLevel": { "type": "integer" },
+        "gridX": { "type": "number" },
+        "gridY": { "type": "number" },
+        "participantUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["matchId", "playerUid", "cardId", "cardLevel", "gridX", "gridY", "participantUids", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/players/{userId}": {
+      "schema": { "$ref": "#/entities/PlayerProfile" },
+      "description": "Owner-isolated player progression and inventory."
+    },
+    "/players/{userId}/friends/{friendId}": {
+      "schema": { "$ref": "#/entities/FriendEntry" },
+      "description": "Owner-isolated friend list entries."
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Public zero-PII player rankings."
+    },
+    "/clans/{clanId}": {
+      "schema": { "$ref": "#/entities/Clan" },
+      "description": "Clans with bounded member lists."
+    },
+    "/clans/{clanId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ClanMessage" },
+      "description": "Clan chat messages and friendly battle invites."
+    },
+    "/friend_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/FriendRequest" },
+      "description": "Pending and resolved friend requests between players."
+    },
+    "/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/OnlineMatch" },
+      "description": "Online 1v1 ranked and friendly match rooms."
+    },
+    "/matches/{matchId}/plays/{playId}": {
+      "schema": { "$ref": "#/entities/MatchCardPlay" },
+      "description": "Real-time card deployment stream for active online matches."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Clash Royale",
+  "description": "Juego de estrategia en tiempo real 1c1 con cartas de personajes, torres medievales, progresión por trofeos, tienda, clanes y multijugador en línea.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

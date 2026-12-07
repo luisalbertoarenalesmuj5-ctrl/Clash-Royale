@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Shield Crest Base -->
+    <path
+        android:fillColor="#1E293B"
+        android:strokeColor="#F59E0B"
+        android:strokeWidth="2.5"
+        android:pathData="M34,33 L74,33 L74,56 C74,70 54,80 54,80 C54,80 34,70 34,56 Z" />
+    <!-- Inner Shield Highlight -->
+    <path
+        android:fillColor="#2563EB"
+        android:pathData="M38,37 L70,37 L70,55 C70,66 54,75 54,75 C54,75 38,66 38,55 Z" />
+    <!-- Royal Golden Crown -->
+    <path
+        android:fillColor="#FBBF24"
+        android:strokeColor="#B45309"
+        android:strokeWidth="1.4"
+        android:pathData="M36,52 L39,38 L47,45 L54,34 L61,45 L69,38 L72,52 Z" />
+    <!-- Crown Base Band -->
+    <path
+        android:fillColor="#F59E0B"
+        android:pathData="M36,52 L72,52 L72,57 L36,57 Z" />
+    <!-- Center Ruby Gem -->
+    <path
+        android:fillColor="#EF4444"
+        android:pathData="M54,60 L58,64 L54,69 L50,64 Z" />
+    <!-- Crown Tip Jewels -->
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M54,32 m-2,0 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0" />
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M39,36 m-1.6,0 a1.6,1.6 0 1,0 3.2,0 a1.6,1.6 0 1,0 -3.2,0" />
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M69,36 m-1.6,0 a1.6,1.6 0 1,0 3.2,0 a1.6,1.6 0 1,0 -3.2,0" />
+</vector>

@@ -1,0 +1,299 @@
+﻿Diseño Profesional y Especificación de Cartas de Personajes de Clash Royale
+Este documento estructura un sistema profesional completo para crear o estandarizar cartas de personajes de Clash Royale, listo para utilizarse como catálogo competitivo, plantilla de cartas coleccionables o manual de referencia técnica. Para que las fichas funcionen con rigor y fidelidad al juego real, el diseño integra tres componentes inseparables: una arquitectura estandarizada de carta, las reglas vigentes del campo de batalla (arena, torres y economía de elixir) y el catálogo maestro de los diez personajes fundamentales calibrados al estándar de torneo (Nivel 11).
+Todas las cifras provienen de las especificaciones del modo estándar 1c1 actualizadas dentro del ciclo de parches de 2024–2026, separando expresamente las cartas base de sus variantes de Evolución y Héroe, así como del modo independiente Merge Tactics. En los casos puntuales donde la documentación consultada no publica un parámetro numérico exacto —como la velocidad de desplazamiento numérica de las Arqueras o las coordenadas cartesianas de las torres en la cuadrícula—, se indica de forma explícita sin recurrir a estimaciones.
+Arquitectura Profesional de la Carta de Personaje
+Un fallo recurrente al diseñar cartas inspiradas en Clash Royale es mezclar atributos de distintos niveles, omitir el tiempo de primer impacto o confundir el daño por golpe con el daño por segundo (DPS). En partida real, el rendimiento de una unidad depende tanto de su eficiencia por gota de elixir como de interacciones finas de alcance, velocidad de ataque y tipo de objetivo. Para evitar ambigüedades, cada carta profesional debe organizarse en cinco bloques fijos, utilizando además los colores distintivos de variante empleados en la interfaz del juego: borde rosado con contador de ciclos para Evoluciones, naranja con coste de habilidad para Héroes y púrpura para las cartas de Merge Tactics, junto con la etiqueta de rareza correspondiente (Común, Rara o Épica).
+Bloque de la Carta
+	Campos Obligatorios
+	Función en el Diseño
+	Ejemplo Aplicado: Caballero (Nivel 11)
+	1. Identidad y Economía
+	Nombre, Coste de Elixir, Rareza, Tipo y Variantes
+	Define el peso en la rotación del mazo y su categoría
+	Caballero · 3 Elixir · Común · Tropa (con Evolución y forma Héroe)
+	2. Atributos de Combate
+	Puntos de Vida (HP), Daño por golpe, Cadencia, Primer golpe, DPS
+	Permite calcular intercambios exactos frente a hechizos y torres
+	1,766 HP · 202 Daño · 1.2 s cadencia (0.5 s primer impacto) · 168 DPS
+	3. Geometría y Movilidad
+	Alcance, Radio de salpicadura, Velocidad, Tiempo de despliegue, Cantidad
+	Determina qué tropas intercepta, cómo se distrae y su ritmo de avance
+	Cuerpo a cuerpo medio (1.2 casillas) · Velocidad Media (60) · 1 s despliegue · x1
+	4. Mecánica Especial
+	Objetivos, Daño especial (carga/muerte), Ciclos de Evolución o Habilidad de Héroe
+	Resume la ventaja asimétrica de la carta frente a tropas estándar
+	Solo Tierra · Héroe: Triumphant Taunt (2 Elixir, uso único, escudo 512 HP y provocación hasta 5 s)
+	5. Lectura Táctica
+	Rol principal, Sinergias clave, Contadores directos
+	Orienta la toma de decisiones del jugador en segundos
+	Minitanque versátil · Sinergia: Goblin Barrel, Graveyard · Débil ante aire
+	Fijar todas las cartas en Nivel 11 elimina distorsiones de progresión y permite comprobar de inmediato qué hechizos o tropas neutralizan a otra unidad al mismo nivel competitivo.
+Reglas del Campo de Batalla y Economía de Elixir
+El valor de una carta solo se comprende al cruzar sus atributos con la geometría de la arena y la curva de generación de elixir. La arena estándar mide 32 casillas de largo en su punto máximo por 18 casillas de ancho y cuenta con un río central cruzado por dos puentes, los cuales tienen 2 casillas de ancho en las Arenas 1–6 y 8–9, y 3 casillas de ancho en la Arena 7 y en las Arenas 10–23. En el Camino de Trofeos descrito por guías actualizadas de 2026 existen 32 arenas progresivas después del Campamento de Entrenamiento, desde Estadio Duende (0–300 trofeos) hasta Spirit Square (13,500–14,000 trofeos). Aunque la documentación consultada de la wiki no especifica las coordenadas exactas del río ni de las torres en la cuadrícula, sí precisa que las Torres de Princesas poseen un alcance de 7.5 casillas que alcanza aproximadamente la línea del río.
+Según las notas oficiales de reglas de Supercell, las partidas tienen una duración total de 5 minutos: 3 minutos de tiempo reglamentario y 2 minutos de prórroga por muerte súbita, en la que gana inmediatamente el primer jugador que derriba una torre. La producción de elixir se duplica (x2) tras los primeros 2 minutos de partida y pasa a triple elixir (x3) durante el último minuto de la prórroga. De acuerdo con análisis técnicos de la comunidad basados en la wiki del juego, la tasa base (x1) genera 1 gota de elixir cada 2.8 segundos y la tasa x2 cada 1.4 segundos; en x3 el intervalo vuelve a reducirse a la mitad hasta 0.7 segundos, lo que matemáticamente cuadruplica la velocidad inicial pese a su nombre.
+Estructura Defensiva (Nivel 11)
+	Puntos de Vida (HP)
+	Daño por Disparo
+	Cadencia
+	DPS
+	Alcance
+	Reglas de Activación y Territorio
+	Torre de Princesas
+	3,052
+	109
+	0.8 s
+	136
+	7.5 casillas
+	Activa desde el inicio; apunta a Aire y Tierra. Al caer, desbloquea la zona avanzada (pocket) al otro lado del río, salvo para Royal Recruits, que exigen destruir ambas torres.
+	Torre del Rey
+	4,824
+	109
+	1.0 s
+	109
+	7.0 casillas
+	Permanece inactiva hasta recibir daño o caer una Torre de Princesas; apunta a Aire y Tierra. Su activación dura 4 s (3.3 s de apuntado + 0.7 s hasta el primer disparo).
+	Catálogo Maestro de Cartas de Personajes (Nivel 11)
+La siguiente matriz reúne los atributos oficiales a Nivel 11 de los diez personajes centrales. En cartas de despliegue múltiple (Arqueras y Esqueletos), se muestra el valor individual seguido del total combinado del grupo entre paréntesis.
+Personaje
+	Coste
+	Rareza
+	Uds.
+	HP (Nivel 11)
+	Daño (Especial)
+	Cadencia (1.er Golpe)
+	DPS
+	Alcance (Casillas)
+	Velocidad
+	Objetivos
+	Esqueletos
+	1
+	Común
+	3
+	81 (243)
+	81 (243)
+	1.1 s
+	73 (220)
+	0.50 (C. Corto)
+	Rápida
+	Tierra
+	Caballero
+	3
+	Común
+	1
+	1,766
+	202
+	1.2 s (0.5 s)
+	168
+	1.20 (C. Medio)
+	Media (60)
+	Tierra
+	Arqueras
+	3
+	Común
+	2
+	304 (608)
+	112 (224)
+	0.9 s
+	124 (248)
+	5.00
+	No espec.
+	Aire y Tierra
+	Bebé Dragón
+	4
+	Épica
+	1
+	1,152
+	168 (Área)
+	1.5 s
+	112
+	3.50 (Radio 1.5)
+	Rápida
+	Aire y Tierra
+	Montapuercos
+	4
+	Rara
+	1
+	1,697
+	317
+	1.6 s (0.6 s)
+	198
+	0.80 (C. Corto)
+	Muy Rápida
+	Estructuras
+	Valquiria
+	4
+	Rara
+	1
+	1,907
+	266 (Área 360°)
+	1.5 s
+	177
+	1.20 (C. Medio)
+	Lenta
+	Tierra
+	Gigante
+	5
+	Rara
+	1
+	3,968
+	253
+	1.5 s (0.5 s)
+	168
+	1.20 (C. Medio)
+	Lenta (45)
+	Estructuras
+	Mago
+	5
+	Rara
+	1
+	832
+	281 (Área)
+	1.4 s (0.4 s)
+	200
+	5.50 (Radio 1.5)
+	Media (60)
+	Aire y Tierra
+	Príncipe
+	5
+	Épica
+	1
+	1,920
+	391 (783 Carga)
+	1.4 s
+	279
+	1.60 (C. Largo)
+	Media (60) / Carga 120
+	Tierra
+	P.E.K.K.A.
+	7
+	Épica
+	1
+	3,760
+	842
+	1.8 s (0.5 s)
+	467
+	1.20 (C. Medio)
+	Lenta (45)
+	Tierra
+	(Nota: Las unidades cuya velocidad numérica no consta en las tablas consultadas aparecen como "No espec." para no inferir datos; las categorías internas del juego corresponden a Lenta = 45, Media = 60, Rápida = 90 y Muy Rápida = 120.)
+Tanques y Semitanques de Primera Línea
+El Caballero ofrece una de las relaciones vida-coste más sólidas del juego por 3 de elixir, lo que le permite sobrevivir a un impacto de cualquier hechizo dañino al mismo nivel e incluso bloquear un rayo de Lightning para proteger tiradores frágiles como Musketeer, Wizard o Dart Goblin. En ataque suele encabezar empujes ligeros junto a Goblin Barrel o Graveyard absorbiendo el fuego de la torre, mientras que en defensa queda expuesto ante unidades aéreas como Minions o Bats al no poder atacarlas. Su versión Héroe (lanzada el 1 de diciembre de 2025) incorpora la habilidad Triumphant Taunt por 2 de elixir: tras el ajuste del 4 de agosto de 2026 es de un solo uso por despliegue, otorga un escudo de 512 HP en Nivel 11 y provoca a las tropas y estructuras enemigas durante 5 segundos salvo que el escudo sea destruido antes, manteniendo el foco sobre él hasta su caída.
+El Gigante concentra 3,968 HP por 5 de elixir para encabezar asedios, pero su incapacidad para dañar tropas rivales lo hace muy fácil de frenar cuando avanza sin escolta. Su eficacia depende de acompañarlo con hechizos específicos según la defensa rival: Arrows frente a enjambres ligeros, Zap para reiniciar el daño creciente de Inferno Tower o Inferno Dragon, Poison o Earthquake contra estructuras y Lightning para debilitar o eliminar defensores de alto coste. Su forma Héroe (habilidad de 2[span_25](start_span)[span_25](end_span)[span_28](start_span)[span_28](end_span) de elixir) altera esa limitación clásica al permitirle infligir daño y lanzar a una tropa terrestre enemiga mediante su habilidad.
+La Valquiria combina 1,907 HP con un ataque giratorio de 360° que despeja enjambres como Skeleton Army o tropas de escolta detrás de un tanque, superando en ese rol al Caballero. Sus principales debilidades son su velocidad lenta y su incapacidad para golpear unidades aéreas, aunque un Hog Rider desplegado detrás puede impulsarla hacia la torre rival. En defensa se recomienda soltarla encima de tiradores frágiles, pero contra luchadores cuerpo a cuerpo conviene atraerlos al centro para aprovechar el fuego de las torres durante su 1 segundo de despliegue. Desde el 3 de agosto de 2026 dispone además de una variante Héroe cuya habilidad cuesta 3 de elixir.
+Atacantes de Alto Impacto y Presión
+El Príncipe destaca por su lanza de largo alcance cuerpo a cuerpo (1.60 casillas) y su carga: tras desplazarse 3 casillas (reducidas desde 3.5), duplica su velocidad de 60 a 120 y eleva su impacto de 391 a 783 de daño. Resulta muy eficaz castigando inversiones elevadas de elixir en la calle contraria y frenando tropas de asedio como Hog Rider o Battle Ram, pero puede ser detenido con un gasto mínimo de Skeletons si no recibe apoyo de hechizos o daño en área.
+La P.E.K.K.A. es una de las unidades terrestres más contundentes contra tanques gracias a sus 3,760 HP y 842 de daño por golpe (467 DPS), llegando a derrotar Bárbaros hasta dos niveles superiores de un solo golpe. Al atacar a todas las tropas terrestres, frena empujes completos en defensa y habilita contraataques peligrosos, aunque en campo abierto resulta vulnerable a distracciones con enjambres, Royal Recruits y atacantes aéreos como Minion Horde o Inferno Dragon. Su Evolución (septiembre de 2024, 1 ciclo) introduce curación cada vez que remata a una unidad, por lo que defenderla con Goblin Gang o Guards la fortalece; para contrarrestarla conviene absorber sus golpes con una tropa resistente mientras unidades ligeras o a distancia realizan el golpe de gracia.
+El Montapuercos (4 elixir, 1,697 HP y 317 de daño) actúa como condición de victoria directa: salta el río sin usar los puentes y apunta únicamente a estructuras. Su primer golpe de 0.6 segundos (sobre una cadencia de 1.6 segundos) le permite conectar impactos decisivos incluso con poca salud. Se neutraliza atrayéndolo al centro con estructuras defensivas, rodeándolo con enjambres o colocando Evolved Archers en el centro para obtener un intercambio positivo de +1 de elixir.
+Apoyo a Distancia, Daño en Área y Ciclo
+Las Arqueras despliegan dos unidades por 3 de elixir con alcance de 5.00 casillas y 248 DPS combinados, igualando el daño por segundo de una Mosquetera por un elixir menos y permitiendo dividir la defensa entre ambas líneas. Su Evolución refuerza su utilidad defensiva al detener por completo un Hog Rider desde el centro con ganancia neta de elixir.
+El Mago aporta 281 de daño de área con un radio de 1.5 casillas y 5.5 casillas de alcance, suficiente para eliminar de un solo proyectil a Minions, Goblins y los escudos de Guards, o frenar un Balloon impidiendo que inflija más que su daño mortal sobre la torre. En contrapartida, sus 832 HP lo hacen frágil frente a hechizos: Fireball o Poison lo dejan con salud crítica, Void en solitario lo elimina en dos impactos, Barbarian Barrel lo contrarresta en solitario con una ganancia de +3 de elixir, y Royal Delivery cumple una función defensiva equivalente. Cuenta además con Evolución y versión Héroe (habilidad de 1 elixir).
+El Bebé Dragón combina vuelo rápido, 1,152 HP y daño de área (1.5 casillas de radio tras su mejora desde 1.2 casillas), lo que lo convierte en escolta habitual de Balloon o tanques pesados y en un compañero natural de Tornado para agrupar objetivos. Su Evolución (septiembre de 2025, 2 ciclos) genera al atacar una ráfaga de viento en un cuadrado de 8×9 casillas que ralentiza un 30% a los enemigos y acelera un 30% el movimiento de los aliados, manteniendo intacta su velocidad de ataque.
+Los Esqueletos constituyen una de las cartas de ciclo más económicas del juego (1 elixir): tres tropas rápidas de 81 HP y 81 de daño cada una (220 DPS totales). En juego competitivo sirven para acelerar la rotación del mazo, distraer atacantes de un solo objetivo (Príncipe, Mini P.E.K.K.A., P.E.K.K.A.), provocar hechizos enemigos y formar defensas de "tanque y castigo" junto a Caballero o Valquiria. Su Evolución les permite multiplicarse al golpear, volviéndolos capaces de superar incluso a una Evolved P.E.K.K.A..
+Referencia Ampliada de Tropas y Escalamiento por Nivel
+Si el diseño del mazo o colección exige ampliar el elenco más allá de los diez personajes principales, la siguiente tabla reúne once tropas adicionales verificadas al mismo estándar competitivo de Nivel 11.
+Tropa (Nivel 11)
+	Coste
+	HP (Base + Escudo)
+	Daño (Especial)
+	Cadencia
+	DPS
+	Alcance
+	Uds.
+	Bandida
+	3
+	906
+	194 (389 Embestida)
+	1.0 s
+	194
+	0.75 (C. Corto)
+	1
+	Duende Lanzadardos
+	3
+	261
+	151
+	0.8 s
+	188
+	6.50
+	1
+	Mago Eléctrico
+	4
+	714
+	117 x2 (192 Aparición)
+	1.8 s
+	130
+	5.00
+	1
+	Príncipe Oscuro
+	4
+	1,440 (1,200 + 240)
+	266 (532 Carga)
+	1.4 s
+	190
+	1.20 (C. Medio)
+	1
+	Cañón con Ruedas
+	5
+	1,809
+	212
+	0.9 s
+	235
+	5.50
+	1
+	Globo Bombástico
+	5
+	1,679
+	640 (240 Muerte)
+	2.0 s
+	320
+	0.10 (C. Corto)
+	1
+	Lanzarrocas
+	5
+	2,081
+	289
+	2.5 s
+	115
+	4.00 (Proyectil 7)
+	1
+	Reina Arquera
+	5
+	1,000
+	232
+	1.2 s
+	193
+	5.00
+	1
+	Verdugo
+	5
+	1,280
+	179 x2
+	2.4 s
+	148
+	4.50 (Proyectil 7)
+	1
+	
+
+	Esqueleto Gigante
+	6
+	3,361
+	276 (688 Muerte)
+	1.3 s
+	212
+	0.80 (C. Corto)
+	Gigante Eléctrico
+	7
+	3,952
+	184 (192 Reflejo; 97 torres)
+	1.8 s
+	102
+	1.20 (C. Medio)
+	1
+	Si se desea incluir tablas de progresión fuera del estándar de torneo, las cartas Comunes comienzan en Nivel 1 (por ejemplo, el Caballero inicia con 681 HP en Nivel 1 y alcanza 2,844 HP en Nivel 16), mientras que las Raras inician su escalado en Nivel 3 (el Mago parte de 388 HP y 131 de daño en Nivel 3 hasta 1,340 HP y 453 de daño en Nivel 16). En las estructuras principales, la Torre del Rey escala aproximadamente un 7% en vida y un 8% en daño por nivel hasta el Nivel 9, y alrededor de un 10% en ambos valores a partir del Nivel 10, pasando de 2,400 HP en Nivel 1 a 7,704 HP en Nivel 16.
+Guía de Producción y Cumplimiento Legal de Supercell
+Antes de maquetar, imprimir o publicar las cartas en formato físico o digital, conviene verificar los siguientes cuatro puntos de control editorial y normativo:
+1. Estandarización de nivel: Fijar todas las métricas visibles en Nivel 11 e indicar esa referencia en el pie de cada carta para mantener la comparabilidad entre cartas Comunes, Raras y Épicas.
+2. Separación de modos y variantes: No mezclar en una misma plantilla estadísticas del modo 1c1 estándar con los rasgos (Noble, Brawler, Fire, Blaster) o costes de Elixir Dorado de Merge Tactics, y distinguir visualmente las Evoluciones (ciclos) de los Héroes (coste de habilidad).
+3. Inclusión de atributos tácticos: Añadir junto al alcance los parámetros que deciden los enfrentamientos reales: tiempo de primer golpe, radio de salpicadura y distancia de carga.
+4. Aviso legal obligatorio de Supercell: Todo material fan que emplee personajes, nombres o elementos gráficos de Clash Royale debe mantenerse dentro del uso no comercial permitido por la Fan Content Policy e incorporar de forma visible la cláusula estándar: "Este material no es oficial y no está respaldado por Supercell. Para más información, consulta la Política de Contenido de Fans de Supercell en supercell.com/en/fan-content-policy/".
+Fuentes citadas
+1. November Update × Clash Royale - Supercell, https://supercell.com/en/games/clashroyale/blog/release-notes/november-update/ 2. Cards | Clash Royale Wiki - Fandom, https://clashroyale.fandom.com/wiki/Cards 3. Princess Towers | Clash Royale Wiki - Fandom, https://clashroyale.fandom.com/wiki/Princess_Towers 4. Knight/Hero - Clash Royale Wiki - Fandom, https://clashroyale.fandom.com/wiki/Knight/Hero 5. Prince (Merge Tactics) | Clash Royale Wiki - Fandom, https://clashroyale.fandom.com/wiki/Prince/Merge_Tactics 6. Baby Dragon (Merge Tactics) | Clash Royale Wiki - Fandom, https://clashroyale.fandom.com/wiki/Baby_Dragon/Merge_Tactics 7. Evolved Baby Dragon | Clash Royale Wiki - Fandom, https://clashroyale.fandom.com/wiki/Baby_Dragon/Evolution 8. Valkyrie/Hero - Clash Royale Wiki - Fandom, https://clashroyale.fandom.com/wiki/Valkyrie/Hero 9. Evolved P.E.K.K.A - Clash Royale Wiki, https://clashroyale.fandom.com/wiki/P.E.K.K.A./Evolution 10. Arenas | Clash Royale Wiki - Fandom, https://clashroyale.fandom.com/wiki/Arenas 11. Wizard | Clash Royale Wiki - Fandom, https://clashroyale.fandom.com/wiki/Wizard 12. Knight - Clash Royale Wiki - Fandom, https://clashroyale.fandom.com/wiki/Knight 13. Hidden card stats: First attack speed - Clash Royale Wiki - Fandom, https://clashroyale.fandom.com/wiki/User_blog:AesDragon/Hidden_card_stats:_First_attack_speed 14. Magic Archer/Hero | Clash Royale Wiki - Fandom, https://clashroyale.fandom.com/wiki/Magic_Archer/Hero 15. is this correct? Single elixir takes 2.8 seconds to gain 1 elixir, and, https://www.reddit.com/r/ClashRoyale/comments/dlqegz/found_on_wikipedias_page_for_cr_is_this_correct/ 16. Clash Royale Complete Guide | PDF - Scribd, https://www.scribd.com/document/884014217/Guide-for-Clash-of-Royale 17. Clash Royale Arenas Guide: Every Arena, How Progression Works, https://www.ldshop.gg/blog/clash-royale-gp/arenas-guide.html 18. Card Overviews | Clash Royale Wiki - Fandom, https://clashroyale.fandom.com/wiki/Card_Overviews 19. Giant - Clash Royale Wiki - Fandom, https://clashroyale.fandom.com/wiki/Giant 20. 皮卡超人 | 皇室战争百科 - Clash Royale Wiki - Fandom, https://clashroyale.fandom.com/zh/wiki/%E7%9A%AE%E5%8D%A1%E8%B6%85%E4%BA%BA 21. Raging Prince | Clash Royale Wiki - Fandom, https://clashroyale.fandom.com/wiki/Raging_Prince 22. Archers - Discuss Everything About Clash Royale Wiki | Fandom, https://clashroyale.fandom.com/f/t/Archers 23. New Hog Trifecta Control | Clash Royale Wiki - Fandom, https://clashroyale.fandom.com/wiki/Deck:New_Hog_Trifecta_Control 24. Hidden card stats: Area damage radius - Clash Royale Wiki - Fandom, https://clashroyale.fandom.com/wiki/User_blog:AesDragon/Hidden_card_stats:_Area_damage_radius 25. Version History | Clash Royale Wiki - Fandom, https://clashroyale.fandom.com/wiki/Version_History 26. Chess Royale - Clash Royale Wiki - Fandom, https://clashroyale.fandom.com/wiki/Chess_Royale 27. Hog Trifecta Control-Cycle | Clash Royale Wiki - Fandom, https://clashroyale.fandom.com/wiki/Deck:Hog_Trifecta_Control-Cycle 28. Evolved Archers | Clash Royale Wiki - Fandom, https://clashroyale.fandom.com/wiki/Archers/Evolution 29. 气球兵 | 皇室战争百科 - Clash Royale Wiki - Fandom, https://clashroyale.fandom.com/zh/wiki/%E6%B0%94%E7%90%83%E5%85%B5 30. [Strategy] Skeletons: Use, synergies, countering. : r/ClashRoyale, https://www.reddit.com/r/ClashRoyale/comments/g7fppz/strategy_skeletons_use_synergies_countering/ 31. 'Dr. T's' Tattoo Fan Art Contribution Guidelines and Rules × Supercell, https://supercell.com/en/drt-tattoo-fan-art-rules/ 32. StarrLog for Brawl Stars - Apps on Google Play, https://play.google.com/store/apps/details?id=com.rohanito.starrlog&hl=en 33. Terms of Service - Smart Scout, https://smart-scout.app/terms 34. A lawyers interpretation of the recent copyright issues : r/ClashOfClans, https://www.reddit.com/r/ClashOfClans/comments/1dr4tkk/a_lawyers_interpretation_of_the_recent_copyright/

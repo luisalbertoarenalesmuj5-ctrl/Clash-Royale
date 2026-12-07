@@ -1,0 +1,346 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Hardened Global Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // 3. Entity Validators
+    function isValidPlayerProfile(data, userId) {
+      return data.keys().hasAll([
+               'userId', 'displayName', 'playerTag', 'trophies', 'bestTrophies',
+               'gold', 'gems', 'xp', 'kingLevel', 'wins', 'losses', 'threeCrownWins',
+               'deck', 'cardLevels', 'cardCounts', 'chestSlots', 'dailyStreak',
+               'lastDailyClaimEpochMs', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'displayName', 'playerTag', 'trophies', 'bestTrophies',
+               'gold', 'gems', 'xp', 'kingLevel', 'wins', 'losses', 'threeCrownWins',
+               'clanId', 'clanName',
+               'deck', 'cardLevels', 'cardCounts', 'chestSlots', 'dailyStreak',
+               'lastDailyClaimEpochMs', 'createdAt', 'updatedAt'
+             ]) &&
+             data.userId == userId &&
+             data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 24 &&
+             data.playerTag is string && data.playerTag.size() >= 4 && data.playerTag.size() <= 16 &&
+             data.trophies is int && data.trophies >= 0 && data.trophies <= 25000 &&
+             data.bestTrophies is int && data.bestTrophies >= 0 && data.bestTrophies <= 25000 &&
+             data.gold is int && data.gold >= 0 && data.gold <= 50000000 &&
+             data.gems is int && data.gems >= 0 && data.gems <= 10000000 &&
+             data.xp is int && data.xp >= 0 && data.xp <= 10000000 &&
+             data.kingLevel is int && data.kingLevel >= 1 && data.kingLevel <= 16 &&
+             data.wins is int && data.wins >= 0 && data.wins <= 1000000 &&
+             data.losses is int && data.losses >= 0 && data.losses <= 1000000 &&
+             data.threeCrownWins is int && data.threeCrownWins >= 0 && data.threeCrownWins <= 1000000 &&
+             (!('clanId' in data) || (data.clanId is string && data.clanId.size() <= 128)) &&
+             (!('clanName' in data) || (data.clanName is string && data.clanName.size() <= 32)) &&
+             data.deck is list && data.deck.size() == 8 && data.deck[0] is string &&
+             data.cardLevels is map && data.cardLevels.size() <= 30 &&
+             data.cardCounts is map && data.cardCounts.size() <= 30 &&
+             data.chestSlots is list && data.chestSlots.size() <= 4 &&
+             data.dailyStreak is int && data.dailyStreak >= 0 && data.dailyStreak <= 1000 &&
+             data.lastDailyClaimEpochMs is int && data.lastDailyClaimEpochMs >= 0 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidFriendEntry(data) {
+      return data.keys().hasAll(['friendUid', 'displayName', 'playerTag', 'trophies', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['friendUid', 'displayName', 'playerTag', 'trophies', 'clanName', 'createdAt', 'updatedAt']) &&
+             isValidId(data.friendUid) &&
+             data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 24 &&
+             data.playerTag is string && data.playerTag.size() >= 4 && data.playerTag.size() <= 16 &&
+             data.trophies is int && data.trophies >= 0 && data.trophies <= 25000 &&
+             (!('clanName' in data) || (data.clanName is string && data.clanName.size() <= 32)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidLeaderboardEntry(data, userId) {
+      return data.keys().hasAll(['userId', 'displayName', 'playerTag', 'trophies', 'kingLevel', 'wins', 'publicListing', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['userId', 'displayName', 'playerTag', 'trophies', 'kingLevel', 'wins', 'clanName', 'publicListing', 'createdAt', 'updatedAt']) &&
+             data.userId == userId &&
+             data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 24 &&
+             data.playerTag is string && data.playerTag.size() >= 4 && data.playerTag.size() <= 16 &&
+             data.trophies is int && data.trophies >= 0 && data.trophies <= 25000 &&
+             data.kingLevel is int && data.kingLevel >= 1 && data.kingLevel <= 16 &&
+             data.wins is int && data.wins >= 0 && data.wins <= 1000000 &&
+             (!('clanName' in data) || (data.clanName is string && data.clanName.size() <= 32)) &&
+             data.publicListing is bool && data.publicListing == true &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidClan(data) {
+      return data.keys().hasAll([
+               'name', 'tag', 'description', 'badgeColor', 'leaderId',
+               'memberUids', 'memberCount', 'totalTrophies', 'minTrophies',
+               'publicClan', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'name', 'tag', 'description', 'badgeColor', 'leaderId',
+               'memberUids', 'memberCount', 'totalTrophies', 'minTrophies',
+               'publicClan', 'createdAt', 'updatedAt'
+             ]) &&
+             data.name is string && data.name.size() >= 2 && data.name.size() <= 30 &&
+             data.tag is string && data.tag.size() >= 3 && data.tag.size() <= 12 &&
+             data.description is string && data.description.size() <= 160 &&
+             data.badgeColor is string && data.badgeColor.size() >= 3 && data.badgeColor.size() <= 20 &&
+             isValidId(data.leaderId) &&
+             data.memberUids is list && data.memberUids.size() >= 1 && data.memberUids.size() <= 50 && data.memberUids[0] is string &&
+             data.memberCount is int && data.memberCount == data.memberUids.size() &&
+             data.totalTrophies is int && data.totalTrophies >= 0 && data.totalTrophies <= 2000000 &&
+             data.minTrophies is int && data.minTrophies >= 0 && data.minTrophies <= 15000 &&
+             data.publicClan is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidClanMessage(data, clanId) {
+      return data.keys().hasAll(['clanId', 'senderUid', 'senderName', 'text', 'messageType', 'publicClan', 'memberUids', 'createdAt']) &&
+             data.keys().hasOnly(['clanId', 'senderUid', 'senderName', 'text', 'messageType', 'matchId', 'publicClan', 'memberUids', 'createdAt']) &&
+             data.clanId == clanId &&
+             isValidId(data.senderUid) &&
+             data.senderName is string && data.senderName.size() >= 2 && data.senderName.size() <= 24 &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 240 &&
+             data.messageType in ['chat', 'friendly_invite', 'system'] &&
+             (!('matchId' in data) || isValidId(data.matchId)) &&
+             data.publicClan is bool &&
+             data.memberUids is list && data.memberUids.size() >= 1 && data.memberUids.size() <= 50 && data.memberUids[0] is string &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidFriendRequest(data) {
+      return data.keys().hasAll(['fromUid', 'fromName', 'fromTag', 'fromTrophies', 'toUid', 'toName', 'participantUids', 'status', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['fromUid', 'fromName', 'fromTag', 'fromTrophies', 'toUid', 'toName', 'participantUids', 'status', 'createdAt', 'updatedAt']) &&
+             isValidId(data.fromUid) &&
+             isValidId(data.toUid) &&
+             data.fromUid != data.toUid &&
+             data.fromName is string && data.fromName.size() >= 2 && data.fromName.size() <= 24 &&
+             data.fromTag is string && data.fromTag.size() >= 4 && data.fromTag.size() <= 16 &&
+             data.fromTrophies is int && data.fromTrophies >= 0 && data.fromTrophies <= 25000 &&
+             data.toName is string && data.toName.size() >= 2 && data.toName.size() <= 24 &&
+             data.participantUids is list && data.participantUids.size() == 2 &&
+             data.fromUid in data.participantUids && data.toUid in data.participantUids &&
+             data.status in ['pending', 'accepted', 'declined'] &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidOnlineMatch(data) {
+      return data.keys().hasAll(['hostUid', 'hostName', 'hostTrophies', 'hostKingLevel', 'participantUids', 'matchType', 'arenaIndex', 'status', 'hostCrowns', 'guestCrowns', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly([
+               'hostUid', 'hostName', 'hostTrophies', 'hostKingLevel',
+               'guestUid', 'guestName', 'guestTrophies', 'guestKingLevel',
+               'participantUids', 'matchType', 'targetFriendUid', 'arenaIndex',
+               'status', 'hostCrowns', 'guestCrowns', 'winnerUid', 'createdAt', 'updatedAt'
+             ]) &&
+             isValidId(data.hostUid) &&
+             data.hostName is string && data.hostName.size() >= 2 && data.hostName.size() <= 24 &&
+             data.hostTrophies is int && data.hostTrophies >= 0 && data.hostTrophies <= 25000 &&
+             data.hostKingLevel is int && data.hostKingLevel >= 1 && data.hostKingLevel <= 16 &&
+             (!('guestUid' in data) || isValidId(data.guestUid)) &&
+             (!('guestName' in data) || (data.guestName is string && data.guestName.size() >= 2 && data.guestName.size() <= 24)) &&
+             (!('guestTrophies' in data) || (data.guestTrophies is int && data.guestTrophies >= 0 && data.guestTrophies <= 25000)) &&
+             (!('guestKingLevel' in data) || (data.guestKingLevel is int && data.guestKingLevel >= 1 && data.guestKingLevel <= 16)) &&
+             data.participantUids is list && data.participantUids.size() >= 1 && data.participantUids.size() <= 2 &&
+             data.hostUid in data.participantUids &&
+             data.matchType in ['ranked', 'friendly'] &&
+             (!('targetFriendUid' in data) || isValidId(data.targetFriendUid)) &&
+             data.arenaIndex is int && data.arenaIndex >= 0 && data.arenaIndex <= 10 &&
+             data.status in ['waiting', 'active', 'finished'] &&
+             data.hostCrowns is int && data.hostCrowns >= 0 && data.hostCrowns <= 3 &&
+             data.guestCrowns is int && data.guestCrowns >= 0 && data.guestCrowns <= 3 &&
+             (!('winnerUid' in data) || (data.winnerUid is string && data.winnerUid.size() <= 128)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidMatchPlay(data, matchId) {
+      return data.keys().hasAll(['matchId', 'playerUid', 'cardId', 'cardLevel', 'gridX', 'gridY', 'participantUids', 'createdAt']) &&
+             data.keys().hasOnly(['matchId', 'playerUid', 'cardId', 'cardLevel', 'gridX', 'gridY', 'participantUids', 'createdAt']) &&
+             data.matchId == matchId &&
+             isValidId(data.playerUid) &&
+             data.cardId is string && data.cardId.size() >= 1 && data.cardId.size() <= 40 &&
+             data.cardLevel is int && data.cardLevel >= 1 && data.cardLevel <= 16 &&
+             data.gridX is number && data.gridX >= 0 && data.gridX <= 18 &&
+             data.gridY is number && data.gridY >= 0 && data.gridY <= 32 &&
+             data.participantUids is list && data.participantUids.size() >= 1 && data.participantUids.size() <= 2 &&
+             data.playerUid in data.participantUids &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    // 4. Collection Rules
+    match /players/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && isValidId(userId) && isValidPlayerProfile(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(userId) &&
+                       isValidPlayerProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'trophies', 'bestTrophies', 'gold', 'gems',
+                         'xp', 'kingLevel', 'wins', 'losses', 'threeCrownWins',
+                         'clanId', 'clanName', 'deck', 'cardLevels', 'cardCounts',
+                         'chestSlots', 'dailyStreak', 'lastDailyClaimEpochMs', 'updatedAt'
+                       ]);
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /friends/{friendId} {
+        allow get: if isOwner(userId) && isValidId(friendId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(friendId) && isValidFriendEntry(incoming());
+        allow update: if isOwner(userId) && isValidId(friendId) &&
+                         isValidFriendEntry(incoming()) &&
+                         incoming().friendUid == existing().friendUid &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'playerTag', 'trophies', 'clanName', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(friendId);
+      }
+    }
+
+    match /leaderboard/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && existing().publicListing == true;
+      allow list: if isSignedIn() && resource.data.publicListing == true;
+      allow create: if isOwner(userId) && isValidId(userId) && isValidLeaderboardEntry(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(userId) &&
+                       isValidLeaderboardEntry(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'trophies', 'kingLevel', 'wins', 'clanName', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(userId);
+    }
+
+    match /clans/{clanId} {
+      allow get: if isSignedIn() && isValidId(clanId) && (existing().publicClan == true || request.auth.uid in existing().memberUids);
+      allow list: if isSignedIn() && (resource.data.publicClan == true || request.auth.uid in resource.data.memberUids);
+      allow create: if isSignedIn() && isValidId(clanId) &&
+                       incoming().leaderId == request.auth.uid &&
+                       request.auth.uid in incoming().memberUids &&
+                       isValidClan(incoming());
+      allow update: if isSignedIn() && isValidId(clanId) &&
+                       isValidClan(incoming()) &&
+                       incoming().leaderId == existing().leaderId &&
+                       incoming().createdAt == existing().createdAt && (
+                         // Join Clan
+                         (!(request.auth.uid in existing().memberUids) &&
+                          existing().publicClan == true &&
+                          request.auth.uid in incoming().memberUids &&
+                          incoming().memberUids.size() == existing().memberUids.size() + 1 &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['memberUids', 'memberCount', 'totalTrophies', 'updatedAt'])) ||
+                         // Leave Clan (non-leader, or last member)
+                         (request.auth.uid in existing().memberUids &&
+                          !(request.auth.uid in incoming().memberUids) &&
+                          incoming().memberUids.size() == existing().memberUids.size() - 1 &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['memberUids', 'memberCount', 'totalTrophies', 'updatedAt'])) ||
+                         // Member trophy sync or Leader settings update
+                         (request.auth.uid in existing().memberUids &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['description', 'minTrophies', 'publicClan', 'totalTrophies', 'updatedAt']))
+                       );
+      allow delete: if isSignedIn() && isValidId(clanId) &&
+                       existing().leaderId == request.auth.uid &&
+                       existing().memberUids.size() <= 1;
+
+      match /messages/{messageId} {
+        allow get: if isSignedIn() && isValidId(clanId) && isValidId(messageId) &&
+                      (existing().publicClan == true || request.auth.uid in existing().memberUids);
+        allow list: if isSignedIn() && (resource.data.publicClan == true || request.auth.uid in resource.data.memberUids);
+        allow create: if isSignedIn() && isValidId(clanId) && isValidId(messageId) &&
+                         incoming().senderUid == request.auth.uid &&
+                         request.auth.uid in incoming().memberUids &&
+                         isValidClanMessage(incoming(), clanId) &&
+                         exists(/databases/$(database)/documents/clans/$(clanId)) &&
+                         request.auth.uid in get(/databases/$(database)/documents/clans/$(clanId)).data.memberUids;
+        allow update, delete: if false;
+      }
+    }
+
+    match /friend_requests/{requestId} {
+      allow get: if isSignedIn() && isValidId(requestId) && request.auth.uid in existing().participantUids;
+      allow list: if isSignedIn() && request.auth.uid in resource.data.participantUids;
+      allow create: if isSignedIn() && isValidId(requestId) &&
+                       incoming().fromUid == request.auth.uid &&
+                       incoming().status == 'pending' &&
+                       isValidFriendRequest(incoming());
+      allow update: if isSignedIn() && isValidId(requestId) &&
+                       isValidFriendRequest(incoming()) &&
+                       existing().status == 'pending' &&
+                       request.auth.uid == existing().toUid &&
+                       incoming().fromUid == existing().fromUid &&
+                       incoming().toUid == existing().toUid &&
+                       incoming().participantUids == existing().participantUids &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isSignedIn() && isValidId(requestId) && request.auth.uid in existing().participantUids;
+    }
+
+    match /matches/{matchId} {
+      allow get: if isSignedIn() && isValidId(matchId) &&
+                    (existing().status == 'waiting' || request.auth.uid in existing().participantUids);
+      allow list: if isSignedIn() && (resource.data.status == 'waiting' || request.auth.uid in resource.data.participantUids);
+      allow create: if isSignedIn() && isValidId(matchId) &&
+                       incoming().hostUid == request.auth.uid &&
+                       incoming().status == 'waiting' &&
+                       isValidOnlineMatch(incoming());
+      allow update: if isSignedIn() && isValidId(matchId) &&
+                       isValidOnlineMatch(incoming()) &&
+                       existing().status != 'finished' &&
+                       incoming().hostUid == existing().hostUid &&
+                       incoming().matchType == existing().matchType &&
+                       incoming().createdAt == existing().createdAt && (
+                         // Join waiting match
+                         (existing().status == 'waiting' &&
+                          incoming().status == 'active' &&
+                          !(request.auth.uid in existing().participantUids) &&
+                          request.auth.uid in incoming().participantUids &&
+                          incoming().guestUid == request.auth.uid &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['guestUid', 'guestName', 'guestTrophies', 'guestKingLevel', 'participantUids', 'status', 'updatedAt'])) ||
+                         // Update active match scores or finish match
+                         (request.auth.uid in existing().participantUids &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'hostCrowns', 'guestCrowns', 'winnerUid', 'updatedAt']))
+                       );
+      allow delete: if isSignedIn() && isValidId(matchId) &&
+                       existing().hostUid == request.auth.uid &&
+                       existing().status == 'waiting';
+
+      match /plays/{playId} {
+        allow get: if isSignedIn() && isValidId(matchId) && isValidId(playId) &&
+                      request.auth.uid in existing().participantUids;
+        allow list: if isSignedIn() && request.auth.uid in resource.data.participantUids;
+        allow create: if isSignedIn() && isValidId(matchId) && isValidId(playId) &&
+                         incoming().playerUid == request.auth.uid &&
+                         isValidMatchPlay(incoming(), matchId) &&
+                         exists(/databases/$(database)/documents/matches/$(matchId)) &&
+                         request.auth.uid in get(/databases/$(database)/documents/matches/$(matchId)).data.participantUids;
+        allow update, delete: if false;
+      }
+    }
+  }
+}
