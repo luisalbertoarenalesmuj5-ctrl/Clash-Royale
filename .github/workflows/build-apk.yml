@@ -6,6 +6,9 @@ on:
       - main
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-debug-apk:
     runs-on: ubuntu-latest
@@ -89,3 +92,19 @@ jobs:
           name: app-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          TAG="v1.0.${{ github.run_number }}"
+          TITLE="Clash Royale v1.0 (Comp. ${{ github.run_number }})"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "app/build/outputs/apk/debug/app-debug.apk" --clobber
+          else
+            gh release create "$TAG" "app/build/outputs/apk/debug/app-debug.apk" \
+              --title "$TITLE" \
+              --notes "Compilación automática Debug APK (#${{ github.run_number }})" \
+              --target "${{ github.sha }}"
+          fi
