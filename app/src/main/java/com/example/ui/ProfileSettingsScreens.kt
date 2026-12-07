@@ -190,7 +190,8 @@ fun SettingsScreen(
     onToggleGrid: (Boolean) -> Unit,
     onToggleFps: (Boolean) -> Unit,
     onBack: () -> Unit,
-    onSignOut: () -> Unit
+    onSignOut: () -> Unit,
+    isGuestMode: Boolean = false
 ) {
     androidx.activity.compose.BackHandler(onBack = onBack)
 
@@ -235,7 +236,10 @@ fun SettingsScreen(
 
         Button(
             onClick = onSignOut,
-            colors = ButtonDefaults.buttonColors(containerColor = CrimsonRival, contentColor = Color.White),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = if (isGuestMode) ImperialGold else CrimsonRival,
+                contentColor = if (isGuestMode) Color(0xFF1F1300) else Color.White
+            ),
             shape = RoundedCornerShape(14.dp),
             modifier = Modifier
                 .fillMaxWidth()
@@ -244,7 +248,10 @@ fun SettingsScreen(
         ) {
             Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null)
             Spacer(Modifier.width(8.dp))
-            Text("Cerrar Sesión", fontWeight = FontWeight.Bold)
+            Text(
+                if (isGuestMode) "Iniciar sesión con Google" else "Cerrar Sesión",
+                fontWeight = FontWeight.Bold
+            )
         }
     }
 }

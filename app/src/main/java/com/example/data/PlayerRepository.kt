@@ -498,7 +498,7 @@ class PlayerRepository(
         }
     }
 
-    private fun rollChestReward(rarity: ChestRarity): ChestOpenReward {
+    internal fun rollChestReward(rarity: ChestRarity): ChestOpenReward {
         val gold = Random.nextInt(rarity.goldMin, rarity.goldMax + 1)
         val gems = when (rarity) {
             ChestRarity.SILVER -> 0

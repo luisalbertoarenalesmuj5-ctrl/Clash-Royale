@@ -88,8 +88,52 @@ fun ClanSocialTab(
     onJoinFriendlyMatch: (String) -> Unit,
     onSendFriendRequest: (LeaderboardEntry) -> Unit,
     onRespondFriendRequest: (FriendRequest, Boolean) -> Unit,
-    onChallengeFriend: (String) -> Unit
+    onChallengeFriend: (String) -> Unit,
+    isGuestMode: Boolean = false,
+    onSignInRequest: () -> Unit = {}
 ) {
+    if (isGuestMode) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(24.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = RoyalNavyCard),
+                shape = RoundedCornerShape(20.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .border(1.5.dp, ImperialGold.copy(alpha = 0.45f), RoundedCornerShape(20.dp))
+            ) {
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Icon(Icons.Default.Groups, contentDescription = null, tint = BrightGold, modifier = Modifier.size(48.dp))
+                    Text("Clanes, Amigos y Ranking", style = MaterialTheme.typography.headlineMedium, color = BrightGold)
+                    Text(
+                        "Estás jugando sin cuenta. Inicia sesión con Google para unirte a clanes, chatear, retar amigos y aparecer en la clasificación global.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Button(
+                        onClick = onSignInRequest,
+                        colors = ButtonDefaults.buttonColors(containerColor = ImperialGold, contentColor = Color(0xFF1F1300)),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(50.dp)
+                    ) {
+                        Text("Iniciar sesión con Google", fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+        return
+    }
+
     var selectedSubTab by remember { mutableIntStateOf(0) }
     val subTabs = listOf("Mi Clan", "Amigos", "Ranking")
 

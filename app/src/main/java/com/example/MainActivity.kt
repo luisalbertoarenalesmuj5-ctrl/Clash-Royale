@@ -56,6 +56,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.data.LocalGuestProfileStore
 import com.example.data.PlayerRepository
 import com.example.data.SettingsRepository
 import com.example.data.SocialMatchRepository
@@ -119,20 +120,33 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun AppContent(auth: FirebaseAuth = Firebase.auth) {
     val currentUser by auth.authStateFlow().collectAsStateWithLifecycle(initialValue = auth.currentUser)
+    var isGuestMode by remember { mutableStateOf(false) }
     val user = currentUser
 
-    if (user == null) {
-        AuthScreen(onAuthSuccess = {})
+    if (user == null && !isGuestMode) {
+        AuthScreen(
+            onAuthSuccess = { isGuestMode = false },
+            onPlayAsGuest = { isGuestMode = true }
+        )
     } else {
-        val uid = user.uid
+        val uid = user?.uid ?: "local_guest"
+        val guestActive = user == null && isGuestMode
         key(uid) {
-            AuthenticatedClashApp(currentUserId = uid)
+            AuthenticatedClashApp(
+                currentUserId = uid,
+                isGuestMode = guestActive,
+                onExitGuestMode = { isGuestMode = false }
+            )
         }
     }
 }
 
 @Composable
-private fun AuthenticatedClashApp(currentUserId: String) {
+private fun AuthenticatedClashApp(
+    currentUserId: String,
+    isGuestMode: Boolean = false,
+    onExitGuestMode: () -> Unit = {}
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val credentialManager = remember { CredentialManager.create(context) }
@@ -148,7 +162,8 @@ private fun AuthenticatedClashApp(currentUserId: String) {
                     playerRepo = PlayerRepository(db),
                     socialRepo = SocialMatchRepository(db),
                     settingsRepo = SettingsRepository(app),
-                    currentUserId = currentUserId
+                    currentUserId = currentUserId,
+                    guestStore = if (isGuestMode) LocalGuestProfileStore(app) else null
                 )
             }
         }
@@ -315,7 +330,9 @@ private fun AuthenticatedClashApp(currentUserId: String) {
                                             onRespondFriendRequest = viewModel::respondFriendRequest,
                                             onChallengeFriend = { friendUid ->
                                                 viewModel.startOnlineMatchmaking("friendly", friendUid)
-                                            }
+                                            },
+                                            isGuestMode = isGuestMode,
+                                            onSignInRequest = onExitGuestMode
                                         )
                                         MainTab.PERFIL -> ProfileTab(
                                             profile = profile,
@@ -330,8 +347,10 @@ private fun AuthenticatedClashApp(currentUserId: String) {
                                             onToggleFps = viewModel::setHighFps,
                                             onBack = { selectedTabIdx = MainTab.BATALLAR.ordinal },
                                             onSignOut = {
-                                                signOutUser(credentialManager, scope)
-                                            }
+                                                if (isGuestMode) onExitGuestMode()
+                                                else signOutUser(credentialManager, scope)
+                                            },
+                                            isGuestMode = isGuestMode
                                         )
                                     }
                                 }
