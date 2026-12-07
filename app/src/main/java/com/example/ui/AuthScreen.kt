@@ -3,7 +3,11 @@ package com.example.ui
 import android.app.Activity
 import android.content.Context
 import android.util.Log
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -40,10 +44,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -192,56 +194,53 @@ fun AuthScreen(onAuthSuccess: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    listOf(Color(0xFF0A1229), Color(0xFF172554), RoyalNavy)
-                )
-            )
-            .safeDrawingPadding()
-            .padding(24.dp),
-        contentAlignment = Alignment.Center
+            .background(RoyalNavy)
     ) {
-        Column(
-            modifier = Modifier.widthIn(max = 480.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(20.dp)
+        Image(
+            painter = painterResource(id = R.drawable.img_battle_champions),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .fillMaxSize()
+                .alpha(0.24f)
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        listOf(Color(0xBB070D1D), Color(0xCC111E42), Color(0xF20A1124))
+                    )
+                )
+                .safeDrawingPadding()
+                .padding(24.dp),
+            contentAlignment = Alignment.Center
         ) {
-            // Royal Crest Illustration
-            Box(
-                modifier = Modifier
-                    .size(116.dp)
-                    .background(
-                        Brush.radialGradient(listOf(Color(0x66F59E0B), Color.Transparent)),
-                        RoundedCornerShape(58.dp)
-                    ),
-                contentAlignment = Alignment.Center
+            Column(
+                modifier = Modifier.widthIn(max = 480.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(18.dp)
             ) {
-                Canvas(modifier = Modifier.size(92.dp)) {
-                    val w = size.width
-                    val h = size.height
-                    val shield = Path().apply {
-                        moveTo(w * 0.14f, h * 0.18f)
-                        lineTo(w * 0.86f, h * 0.18f)
-                        lineTo(w * 0.86f, h * 0.56f)
-                        lineTo(w * 0.5f, h * 0.90f)
-                        lineTo(w * 0.14f, h * 0.56f)
-                        close()
-                    }
-                    drawPath(shield, Color(0xFF1E3A8A))
-                    val crown = Path().apply {
-                        moveTo(w * 0.24f, h * 0.52f)
-                        lineTo(w * 0.30f, h * 0.28f)
-                        lineTo(w * 0.42f, h * 0.40f)
-                        lineTo(w * 0.50f, h * 0.22f)
-                        lineTo(w * 0.58f, h * 0.40f)
-                        lineTo(w * 0.70f, h * 0.28f)
-                        lineTo(w * 0.76f, h * 0.52f)
-                        close()
-                    }
-                    drawPath(crown, BrightGold)
-                    drawCircle(Color(0xFFEF4444), w * 0.08f, Offset(w * 0.5f, h * 0.66f))
+                // 3D Royal Crest Key Art
+                Box(
+                    modifier = Modifier
+                        .size(144.dp)
+                        .background(
+                            Brush.radialGradient(listOf(Color(0x88F59E0B), Color.Transparent)),
+                            RoundedCornerShape(72.dp)
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.img_auth_crest),
+                        contentDescription = "Emblema Real Clash Royale",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .size(126.dp)
+                            .clip(RoundedCornerShape(32.dp))
+                            .border(2.dp, BrightGold.copy(alpha = 0.8f), RoundedCornerShape(32.dp))
+                    )
                 }
-            }
 
             Text(
                 text = "CLASH ROYALE",
@@ -348,6 +347,7 @@ fun AuthScreen(onAuthSuccess: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                 textAlign = TextAlign.Center
             )
+        }
         }
     }
 }

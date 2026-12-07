@@ -1,6 +1,6 @@
 package com.example.ui
 
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -27,7 +27,6 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.SmartToy
-import androidx.compose.material.icons.filled.SportsKabaddi
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -47,14 +46,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.R
 import com.example.model.ArenaCatalog
 import com.example.model.ChestRarity
 import com.example.model.ChestSlot
@@ -95,87 +94,105 @@ fun HomeBattleTab(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // Arena Showcase Card
+        // 3D Arena Showcase Hero Card
         Card(
             shape = RoundedCornerShape(22.dp),
             colors = CardDefaults.cardColors(containerColor = RoyalNavyCard),
+            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
             modifier = Modifier
                 .fillMaxWidth()
-                .border(1.5.dp, ImperialGold.copy(alpha = 0.45f), RoundedCornerShape(22.dp))
+                .border(
+                    1.5.dp,
+                    Brush.linearGradient(listOf(BrightGold, ImperialGold.copy(alpha = 0.45f))),
+                    RoundedCornerShape(22.dp)
+                )
                 .clip(RoundedCornerShape(22.dp))
                 .clickable { showArenasRoad = true }
                 .testTag("arena_showcase_card")
         ) {
-            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column {
-                        Text(
-                            text = "ARENA ${currentArena.index + 1}",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = BrightGold
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(210.dp)
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.img_hero_arena),
+                    contentDescription = currentArena.nameEs,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+                // Arena theme color glaze + dark readability gradient
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(
+                                    Color(0x990A1024),
+                                    Color(currentArena.fieldPrimaryHex).copy(alpha = 0.16f),
+                                    Color(0xEE0B132B)
+                                )
+                            )
                         )
+                )
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .background(Color(0xCC0F172A), RoundedCornerShape(10.dp))
+                                .border(1.dp, BrightGold.copy(alpha = 0.65f), RoundedCornerShape(10.dp))
+                                .padding(horizontal = 10.dp, vertical = 4.dp)
+                        ) {
+                            Text(
+                                text = "ARENA ${currentArena.index + 1} · ${currentArena.minTrophies}+ TROFEOS",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = BrightGold
+                            )
+                        }
+                        Box(
+                            modifier = Modifier
+                                .background(Color(0xCC0F172A), RoundedCornerShape(12.dp))
+                                .border(1.dp, BrightGold.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
+                                .padding(8.dp)
+                        ) {
+                            Icon(
+                                Icons.Default.EmojiEvents,
+                                contentDescription = "Camino de Trofeos",
+                                tint = BrightGold,
+                                modifier = Modifier.size(26.dp)
+                            )
+                        }
+                    }
+
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
                             text = currentArena.nameEs,
                             style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.ExtraBold,
                             color = Color.White
                         )
                         Text(
-                            text = "${currentArena.themeNameEs} · Toca para ver Camino de Trofeos",
+                            text = "${currentArena.themeNameEs} · Toca para abrir Camino de Trofeos",
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = Color(0xFFE2E8F0)
                         )
-                    }
-                    Icon(Icons.Default.EmojiEvents, contentDescription = "Camino de Trofeos", tint = BrightGold, modifier = Modifier.size(34.dp))
-                }
-
-                // Miniature 3D Isometric Arena Preview
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(126.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                ) {
-                    Canvas(modifier = Modifier.fillMaxSize()) {
-                        drawRect(
-                            Brush.verticalGradient(
-                                listOf(Color(currentArena.borderStoneHex), Color(currentArena.fieldPrimaryHex), Color(currentArena.fieldAlternateHex))
-                            )
-                        )
-                        // River & bridges preview
-                        drawRect(
-                            Color(currentArena.riverColorHex),
-                            Offset(0f, size.height * 0.44f),
-                            Size(size.width, size.height * 0.12f)
-                        )
-                        drawRoundRect(
-                            Color(0xFFB45309),
-                            Offset(size.width * 0.22f, size.height * 0.41f),
-                            Size(size.width * 0.14f, size.height * 0.18f),
-                            CornerRadius(6f, 6f)
-                        )
-                        drawRoundRect(
-                            Color(0xFFB45309),
-                            Offset(size.width * 0.64f, size.height * 0.41f),
-                            Size(size.width * 0.14f, size.height * 0.18f),
-                            CornerRadius(6f, 6f)
-                        )
-                        // Enemy & Player Towers Preview
-                        drawCircle(Color(0xFFDC2626), 16f, Offset(size.width * 0.5f, size.height * 0.18f))
-                        drawCircle(Color(0xFFEF4444), 11f, Offset(size.width * 0.29f, size.height * 0.27f))
-                        drawCircle(Color(0xFFEF4444), 11f, Offset(size.width * 0.71f, size.height * 0.27f))
-                        drawCircle(Color(0xFF2563EB), 16f, Offset(size.width * 0.5f, size.height * 0.82f))
-                        drawCircle(Color(0xFF38BDF8), 11f, Offset(size.width * 0.29f, size.height * 0.73f))
-                        drawCircle(Color(0xFF38BDF8), 11f, Offset(size.width * 0.71f, size.height * 0.73f))
                     }
                 }
             }
         }
 
-        // Primary Battle CTA Row
+        // Primary Battle CTA Row with beveled royal style
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -183,16 +200,18 @@ fun HomeBattleTab(
             Button(
                 onClick = onBattleOnline,
                 colors = ButtonDefaults.buttonColors(containerColor = ImperialGold, contentColor = Color(0xFF1F1300)),
+                elevation = ButtonDefaults.buttonElevation(defaultElevation = 6.dp),
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier
                     .weight(1.25f)
-                    .height(60.dp)
+                    .height(64.dp)
+                    .border(1.5.dp, Color(0xFFFDE68A), RoundedCornerShape(16.dp))
                     .testTag("battle_online_button")
             ) {
-                Icon(Icons.Default.Public, contentDescription = null)
+                Icon(Icons.Default.Public, contentDescription = null, modifier = Modifier.size(24.dp))
                 Spacer(Modifier.width(8.dp))
                 Column {
-                    Text("BATALLAR", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text("BATALLAR", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
                     Text("En línea 1c1", style = MaterialTheme.typography.labelSmall)
                 }
             }
@@ -200,16 +219,18 @@ fun HomeBattleTab(
             Button(
                 onClick = onBattleSmartAi,
                 colors = ButtonDefaults.buttonColors(containerColor = RoyalCobalt, contentColor = Color.White),
+                elevation = ButtonDefaults.buttonElevation(defaultElevation = 6.dp),
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier
                     .weight(1f)
-                    .height(60.dp)
+                    .height(64.dp)
+                    .border(1.5.dp, SkyAzure.copy(alpha = 0.7f), RoundedCornerShape(16.dp))
                     .testTag("battle_ai_button")
             ) {
-                Icon(Icons.Default.SmartToy, contentDescription = null)
+                Icon(Icons.Default.SmartToy, contentDescription = null, modifier = Modifier.size(22.dp))
                 Spacer(Modifier.width(6.dp))
                 Column {
-                    Text("VS IA", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text("VS IA", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
                     Text("Rápida", style = MaterialTheme.typography.labelSmall)
                 }
             }
@@ -222,7 +243,11 @@ fun HomeBattleTab(
             shape = RoundedCornerShape(16.dp),
             modifier = Modifier
                 .fillMaxWidth()
-                .border(1.dp, if (canClaimDaily) EmeraldVictory else MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
+                .border(
+                    1.5.dp,
+                    if (canClaimDaily) EmeraldVictory else MaterialTheme.colorScheme.outline,
+                    RoundedCornerShape(16.dp)
+                )
         ) {
             Row(
                 modifier = Modifier
@@ -232,10 +257,17 @@ fun HomeBattleTab(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                    Icon(Icons.Default.CardGiftcard, contentDescription = null, tint = BrightGold, modifier = Modifier.size(28.dp))
+                    Box(
+                        modifier = Modifier
+                            .size(42.dp)
+                            .background(BrightGold.copy(alpha = 0.16f), RoundedCornerShape(12.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(Icons.Default.CardGiftcard, contentDescription = null, tint = BrightGold, modifier = Modifier.size(26.dp))
+                    }
                     Spacer(Modifier.width(10.dp))
                     Column {
-                        Text("Recompensa Diaria · Racha ${profile.dailyStreak}", style = MaterialTheme.typography.titleMedium)
+                        Text("Recompensa Diaria · Racha ${profile.dailyStreak}", style = MaterialTheme.typography.titleMedium, color = Color.White)
                         Text(
                             text = if (canClaimDaily) "¡Disponible! Oro y Gemas gratis" else "Vuelve mañana para seguir tu racha",
                             style = MaterialTheme.typography.bodySmall,
@@ -249,13 +281,13 @@ fun HomeBattleTab(
                     colors = ButtonDefaults.buttonColors(containerColor = EmeraldVictory, contentColor = Color(0xFF042F1E)),
                     modifier = Modifier.testTag("claim_daily_reward_button")
                 ) {
-                    Text(if (canClaimDaily) "Reclamar" else "Listo")
+                    Text(if (canClaimDaily) "Reclamar" else "Listo", fontWeight = FontWeight.Bold)
                 }
             }
         }
 
-        // 4 Chest Slots
-        Text("Cofres de Batalla (${profile.parsedChests().size}/4)", style = MaterialTheme.typography.titleLarge)
+        // 4 Chest Slots with 3D Treasure Chest Illustrations
+        Text("Cofres de Batalla (${profile.parsedChests().size}/4)", style = MaterialTheme.typography.titleLarge, color = BrightGold)
         val chests = profile.parsedChests()
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -293,6 +325,11 @@ fun HomeBattleTab(
                                     if (arena.index == currentArena.index) RoyalCobalt.copy(alpha = 0.35f) else RoyalNavyElevated,
                                     RoundedCornerShape(12.dp)
                                 )
+                                .border(
+                                    1.dp,
+                                    if (arena.index == currentArena.index) BrightGold else Color.Transparent,
+                                    RoundedCornerShape(12.dp)
+                                )
                                 .padding(10.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
@@ -328,7 +365,7 @@ private fun ChestSlotTile(
     if (chest == null) {
         Box(
             modifier = modifier
-                .height(106.dp)
+                .height(114.dp)
                 .background(RoyalNavyCard.copy(alpha = 0.45f), RoundedCornerShape(14.dp))
                 .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f), RoundedCornerShape(14.dp)),
             contentAlignment = Alignment.Center
@@ -347,8 +384,8 @@ private fun ChestSlotTile(
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = RoyalNavyCard),
         modifier = modifier
-            .height(106.dp)
-            .border(1.5.dp, Color(rarity.colorHex), RoundedCornerShape(14.dp))
+            .height(114.dp)
+            .border(1.5.dp, if (isReady) EmeraldVictory else Color(rarity.colorHex), RoundedCornerShape(14.dp))
             .clip(RoundedCornerShape(14.dp))
             .clickable {
                 when {
@@ -365,15 +402,11 @@ private fun ChestSlotTile(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Icon(
-                imageVector = if (isReady) Icons.Default.LockOpen else Icons.Default.SportsKabaddi,
-                contentDescription = rarity.titleEs,
-                tint = Color(rarity.colorHex),
-                modifier = Modifier.size(26.dp)
-            )
+            TreasureChestCanvas(rarity = rarity, isReady = isReady, modifier = Modifier.size(44.dp))
             Text(
                 text = rarity.titleEs.removePrefix("Cofre "),
                 style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
                 color = Color.White
             )
             Box(
@@ -397,6 +430,7 @@ private fun ChestSlotTile(
                         else -> "Desbloq."
                     },
                     style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
                     color = Color(0xFF0F172A)
                 )
             }

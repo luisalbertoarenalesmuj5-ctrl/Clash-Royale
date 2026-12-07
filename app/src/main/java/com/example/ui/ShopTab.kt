@@ -1,5 +1,6 @@
 package com.example.ui
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -31,10 +32,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.R
 import com.example.model.CardCatalog
 import com.example.model.ChestRarity
 import com.example.model.PlayerProfile
@@ -62,13 +68,45 @@ fun ShopTab(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        // 3D Treasure Vault Hero Banner
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(140.dp)
+                .clip(RoundedCornerShape(20.dp))
+                .border(1.5.dp, BrightGold.copy(alpha = 0.55f), RoundedCornerShape(20.dp))
+        ) {
+            Image(
+                painter = painterResource(id = R.drawable.img_shop_treasure),
+                contentDescription = "Tesorería Real",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(Color(0xE60B132B), Color(0x880B132B), Color(0x220B132B))
+                        )
+                    )
+                    .padding(16.dp),
+                contentAlignment = Alignment.CenterStart
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("TESORERÍA REAL", style = MaterialTheme.typography.labelSmall, color = BrightGold, fontWeight = FontWeight.Bold)
+                    Text("Mercado del Reino", style = MaterialTheme.typography.headlineMedium, color = Color.White, fontWeight = FontWeight.ExtraBold)
+                    Text("Cartas diarias, oro y cofres legendarios", style = MaterialTheme.typography.bodySmall, color = Color(0xFFE2E8F0))
+                }
+            }
+        }
+
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Default.LocalOffer, contentDescription = null, tint = BrightGold)
             Spacer(Modifier.width(8.dp))
             Text("Ofertas Especiales y Cartas", style = MaterialTheme.typography.titleLarge)
         }
 
-        // 2-column grid of offers
         offers.chunked(2).forEach { pair ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -124,7 +162,7 @@ private fun ShopOfferCard(
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = RoyalNavyCard),
-        modifier = modifier.border(1.dp, ImperialGold.copy(alpha = 0.3f), RoundedCornerShape(16.dp))
+        modifier = modifier.border(1.dp, ImperialGold.copy(alpha = 0.35f), RoundedCornerShape(16.dp))
     ) {
         Column(
             modifier = Modifier.padding(12.dp),
@@ -137,17 +175,17 @@ private fun ShopOfferCard(
                         .background(RoyalCobalt, RoundedCornerShape(8.dp))
                         .padding(horizontal = 8.dp, vertical = 2.dp)
                 ) {
-                    Text(offer.badgeEs, style = MaterialTheme.typography.labelSmall, color = Color.White)
+                    Text(offer.badgeEs, style = MaterialTheme.typography.labelSmall, color = Color.White, fontWeight = FontWeight.Bold)
                 }
             }
 
             if (offer.cardId != null) {
-                CharacterEmblemCanvas(card = CardCatalog.get(offer.cardId), modifier = Modifier.size(48.dp))
+                CharacterEmblemCanvas(card = CardCatalog.get(offer.cardId), modifier = Modifier.size(54.dp))
             } else {
-                Icon(Icons.Default.MonetizationOn, contentDescription = null, tint = BrightGold, modifier = Modifier.size(48.dp))
+                Icon(Icons.Default.MonetizationOn, contentDescription = null, tint = BrightGold, modifier = Modifier.size(54.dp))
             }
 
-            Text(offer.titleEs, style = MaterialTheme.typography.titleMedium, color = Color.White)
+            Text(offer.titleEs, style = MaterialTheme.typography.titleMedium, color = Color.White, fontWeight = FontWeight.Bold)
             Text(offer.subtitleEs, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
             Button(
@@ -194,8 +232,8 @@ private fun ChestShopCard(
             verticalArrangement = Arrangement.spacedBy(6.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Icon(Icons.Default.CardGiftcard, contentDescription = null, tint = Color(rarity.colorHex), modifier = Modifier.size(40.dp))
-            Text(rarity.titleEs, style = MaterialTheme.typography.titleMedium, color = Color.White)
+            TreasureChestCanvas(rarity = rarity, isReady = false, modifier = Modifier.size(56.dp))
+            Text(rarity.titleEs, style = MaterialTheme.typography.titleMedium, color = Color.White, fontWeight = FontWeight.Bold)
             Text(
                 text = "${rarity.cardTotal} Cartas · ${rarity.goldMin}-${rarity.goldMax} Oro",
                 style = MaterialTheme.typography.bodySmall,

@@ -174,13 +174,28 @@ fun CardsDeckTab(
             onDismissRequest = { inspectedCard = null },
             containerColor = RoyalNavyCard,
             title = {
-                Column {
-                    Text("${card.nameEs} · Nv.$level", style = MaterialTheme.typography.headlineMedium, color = BrightGold)
-                    Text(
-                        "${card.rarity.labelEs} · ${card.elixirCost} Elixir · ${card.movementLayer.labelEs} · ${card.targetPreference.labelEs}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = rarityColor(card.rarity)
-                    )
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    androidx.compose.foundation.layout.Box(
+                        modifier = Modifier
+                            .background(
+                                androidx.compose.ui.graphics.Brush.radialGradient(
+                                    listOf(Color(card.colorHex).copy(alpha = 0.45f), RoyalNavyElevated)
+                                ),
+                                RoundedCornerShape(14.dp)
+                            )
+                            .border(1.5.dp, rarityColor(card.rarity), RoundedCornerShape(14.dp))
+                            .padding(8.dp)
+                    ) {
+                        CharacterEmblemCanvas(card = card, modifier = Modifier.width(52.dp).height(52.dp))
+                    }
+                    Column {
+                        Text("${card.nameEs} · Nv.$level", style = MaterialTheme.typography.headlineMedium, color = BrightGold)
+                        Text(
+                            "${card.rarity.labelEs} · ${card.elixirCost} Elixir · ${card.movementLayer.labelEs} · ${card.targetPreference.labelEs}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = rarityColor(card.rarity)
+                        )
+                    }
                 }
             },
             text = {
